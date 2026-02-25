@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Parser - AI Resume Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="logo-container">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Company Logo" class="company-logo" id="companyLogo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+                <div class="logo-fallback" id="logoFallback" style="display: none;">
+                    <div class="logo-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="loading-progress-container">
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <p class="loading-percentage" id="loadingPercentage">0%</p>
+            </div>
+            <p class="loading-text">Loading Resume Parser...</p>
+        </div>
+    </div>
+
+    <div class="app-wrapper" id="appWrapper" style="opacity: 0;">
+        <!-- Compact Navigation -->
+        <nav class="top-nav">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <div class="brand-icon">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Company Logo" class="nav-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="logo-icon-fallback" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="brand-name">Resume Parser</span>
+                </div>
+                <div class="nav-actions">
+                    <div class="file-count-nav" id="fileCountNav">0 files</div>
+                    <button class="chatbot-nav-btn" id="chatbotNavBtn" aria-label="Open Chat Jarvis" title="Chat Jarvis">
+                        <svg class="robot-icon jarvis-waving" width="24" height="24" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <!-- Robot Head -->
+                            <rect x="8" y="3" width="10" height="7" rx="1.5"></rect>
+                            <!-- Robot Body -->
+                            <rect x="5" y="11" width="16" height="11" rx="2"></rect>
+                            <!-- Eyes -->
+                            <circle cx="10.5" cy="6.5" r="1" fill="currentColor"></circle>
+                            <circle cx="15.5" cy="6.5" r="1" fill="currentColor"></circle>
+                            <!-- Mouth -->
+                            <path d="M11 9h4"></path>
+                            <!-- Left Arm (Static) -->
+                            <line x1="5" y1="14" x2="2" y2="12"></line>
+                            <circle cx="2" cy="12" r="1" fill="currentColor"></circle>
+                            <!-- Right Arm (Waving) - Animated -->
+                            <g class="waving-arm">
+                                <line x1="21" y1="14" x2="24" y2="9"></line>
+                                <circle cx="24" cy="9" r="1" fill="currentColor"></circle>
+                            </g>
+                            <!-- Body Details -->
+                            <line x1="10" y1="18" x2="16" y2="18"></line>
+                        </svg>
+                        <span class="chatbot-nav-label">Chat Jarvis</span>
+                    </button>
+                    <div class="user-info" id="userInfo" style="display: none;">
+                        <span class="email-display" id="emailDisplay"></span>
+                        <button class="logout-btn" id="logoutBtn" aria-label="Logout" title="Logout">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <polyline points="16 17 21 12 16 7"></polyline>
+                                <line x1="21" y1="12" x2="9" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                        <svg class="theme-icon sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="theme-icon moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-container">
+            <div class="content-layout">
+                <!-- Left Side: Upload -->
+                <div class="left-panel">
+                    <div class="upload-card">
+                        <div class="upload-header">
+                            <h2 class="upload-title">Upload Resumes</h2>
+                            <span class="file-count" id="fileCount">0 selected</span>
+                        </div>
+                        
+                        <div class="upload-zone" id="uploadCard">
+                            <input type="file" id="fileInput" multiple accept=".pdf,.docx,.doc,.txt,.pptx" hidden>
+                            <div class="upload-content" id="uploadArea">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                                <p class="upload-text">
+                                    <button class="link-button" id="browseBtn">Click to upload</button> or drag and drop
+                                </p>
+                                <p class="upload-specs">PDF, DOCX, DOC, TXT, PPTX • Max 10MB • Up to 50 files</p>
+                            </div>
+                        </div>
+
+                        <div class="file-list-compact" id="fileList"></div>
+
+                        <div class="action-bar">
+                            <button class="btn btn-primary" id="processBtn" disabled>
+                                <span class="btn-text">Process Resumes</span>
+                                <span class="btn-loader" id="btnLoader" style="display: none;">
+                                    <span class="spinner"></span>
+                                </span>
+                            </button>
+                            <button class="btn btn-ghost" id="clearBtn" style="display: none;">Clear</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Results -->
+                <div class="right-panel">
+                    <div class="results-card" id="resultsSection" style="display: none;">
+                        <div class="results-header">
+                            <h2 class="results-title">Results</h2>
+                            <div class="results-header-right">
+                                <div class="search-container">
+                                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <path d="m21 21-4.35-4.35"></path>
+                                    </svg>
+                                    <input type="text" class="search-input" id="summarySearchInput" placeholder="Search summaries..." autocomplete="off">
+                                    <button class="search-clear" id="searchClearBtn" style="display: none;" aria-label="Clear search">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <div class="results-stats" id="resultsStats"></div>
+                            </div>
+                        </div>
+                        <div class="results-list" id="resultsContainer"></div>
+                    </div>
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">📄</div>
+                        <h3>No results yet</h3>
+                        <p>Upload and process resumes to see summaries here</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Chatbot -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <svg class="chatbot-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Find Candidates</span>
+            </div>
+            <button class="chatbot-close" id="chatbotClose" aria-label="Close chatbot">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chatbot-welcome">
+                <p>👋 Hi! I can help you find relevant candidates.</p>
+                <p>Try asking:</p>
+                <ul>
+                    <li>"Find data scientist with 6 years experience"</li>
+                    <li>"Show me Python developers"</li>
+                    <li>"Who has Azure experience?"</li>
+                </ul>
+            </div>
+        </div>
+        <div class="chatbot-input-container">
+            <input type="text" class="chatbot-input" id="chatbotInput" placeholder="Ask about candidates..." autocomplete="off">
+            <button class="chatbot-send" id="chatbotSend" aria-label="Send message">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

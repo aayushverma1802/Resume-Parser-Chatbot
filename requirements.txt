@@ -1,0 +1,11 @@
+Flask
+python-dotenv
+openai
+PyPDF2
+python-docx
+python-pptx
+Werkzeug
+requests
+numpy
+scikit-learn
+sentence-transformers
